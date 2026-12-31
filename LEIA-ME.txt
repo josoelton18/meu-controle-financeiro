@@ -1,0 +1,35 @@
+MEU CONTROLE FINANCEIRO — VERSÃO 2.0
+
+Tudo em português do Brasil (PT-BR), com valores em reais.
+
+RECURSOS
+- Visão geral de receitas, despesas, resultado e faturas importadas.
+- Cadastro de movimentações.
+- Cadastro de vários cartões de crédito.
+- Importação de faturas PDF, XLSX e CSV, com prévia antes de confirmar.
+- Cadastro de contas bancárias e saldo informado manualmente.
+- Cadastro de compras parceladas e cálculo das parcelas restantes.
+- Cadastro de dívidas, financiamentos, consórcios e contas recorrentes.
+- Painel de compromissos futuros e alertas por vencimento cadastrado.
+- Relatório de despesas por categoria.
+- Exportação e restauração de backup JSON.
+
+COMO USAR NO CELULAR
+1. Extraia o arquivo ZIP.
+2. Publique os arquivos em uma hospedagem HTTPS (por exemplo, hospedagem estática).
+3. Abra o endereço publicado no Chrome do Android.
+4. No menu do Chrome, escolha "Instalar aplicativo" ou "Adicionar à tela inicial".
+
+IMPORTAÇÃO DE FATURAS
+- CSV: cabeçalho na primeira linha com descrição/lançamento/estabelecimento e valor; data é opcional.
+- Excel: primeira aba com cabeçalho equivalente na primeira linha.
+- PDF: a leitura automática depende do texto e do layout da fatura. PDFs digitalizados ou layouts não reconhecidos podem exigir CSV/Excel.
+- Sempre confira a prévia antes de confirmar. A importação adiciona despesas ao histórico; evite importar a mesma fatura duas vezes.
+
+PRIVACIDADE E LIMITAÇÕES
+- Dados armazenados localmente no navegador/dispositivo.
+- Não existe conexão bancária automática, sincronização em nuvem ou envio dos dados a um servidor.
+- Para transferir entre aparelhos, exporte um backup JSON e restaure no outro dispositivo.
+- Bibliotecas de leitura de PDF e Excel são carregadas pela internet.
+- Não armazene senha bancária, número completo do cartão ou CVV.
+- Esta versão é uma aplicação web instalável (PWA), não um APK nativo assinado.
