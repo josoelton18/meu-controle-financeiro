@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Meu Controle Financeiro</title>
+<style>
+:root{--navy:#10243a;--blue:#1d4f78;--bg:#f3f6fa;--card:#fff;--ink:#172536;--muted:#6b7888;--green:#16845b;--red:#c44747;--line:#e3e9ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:22px 18px 28px}
+.wrap{max-width:980px;margin:auto}header h1{margin:0;font-size:23px}header p{margin:5px 0 0;color:#d8e4ef}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 14px;background:#eef3f8;color:var(--navy);font-weight:650}
+nav button.active{background:var(--navy);color:white}
+main{max-width:980px;margin:18px auto;padding:0 14px 40px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:8px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 12px #17324b08}
+.kicker{font-size:12px;color:var(--muted)}.amount{font-size:25px;font-weight:750;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+button,.btn{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--navy);color:#fff;font-weight:650}
+button.secondary,.btn.secondary{background:#edf2f7;color:var(--navy)}button.danger{background:#fff0f0;color:var(--red)}
+input,select{width:100%;padding:11px;border:1px solid #ccd6e0;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+label{font-size:13px;font-weight:650;color:#435365;display:block;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}
+.scroll{overflow:auto}.muted{color:var(--muted)}.notice{background:#fff8e8;border:1px solid #f0dfb5;border-radius:12px;padding:12px;color:#6d531c;font-size:13px}
+.pill{display:inline-block;border-radius:30px;padding:4px 8px;background:#edf2f7;font-size:11px;color:#40556b}
+.hidden{display:none!important}.filebox{border:2px dashed #b9c7d5;border-radius:14px;padding:18px;text-align:center;background:#f9fbfd}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:540px){header{padding-top:18px}.amount{font-size:22px}td,th{padding:9px 5px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Meu Controle Financeiro</h1><p>Organize suas contas, cartões e objetivos em um só lugar.</p></div></header>
+<nav id="nav">
+<button class="active" data-page="inicio">Visão geral</button><button data-page="movimentos">Movimentações</button><button data-page="cartoes">Cartões e faturas</button><button data-page="contas">Contas e dívidas</button><button data-page="contasbancarias">Contas bancárias</button><button data-page="parcelas">Parcelas futuras</button><button data-page="relatorios">Relatórios</button><button data-page="dados">Dados e segurança</button>
+</nav>
+<main>
+<section id="inicio" class="page active">
+<h2>Resumo financeiro</h2>
+<div class="grid">
+<div class="card"><div class="kicker">Receitas do mês</div><div class="amount green" id="sumIn">R$ 0,00</div></div>
+<div class="card"><div class="kicker">Despesas do mês</div><div class="amount red" id="sumOut">R$ 0,00</div></div>
+<div class="card"><div class="kicker">Resultado do mês</div><div class="amount" id="sumNet">R$ 0,00</div></div>
+<div class="card"><div class="kicker">Faturas em aberto</div><div class="amount" id="sumBills">R$ 0,00</div></div>
+</div>
+<div class="grid" style="margin-top:14px"><div class="card"><h2>Compromissos futuros</h2><div id="forecast"></div></div><div class="card"><h2>Alertas de vencimento</h2><div id="alerts"></div></div></div><div class="card" style="margin-top:14px"><div class="row between"><h2 style="margin:0">Últimas movimentações</h2><button class="secondary" onclick="show('movimentos')">Ver todas</button></div><div id="recent"></div></div>
+</section>
+<section id="movimentos" class="page">
+<div class="row between"><h2>Movimentações</h2><button onclick="document.getElementById('movForm').classList.toggle('hidden')">+ Nova movimentação</button></div>
+<div id="movForm" class="card hidden">
+<div class="formgrid">
+<div><label>Descrição</label><input id="mDesc" placeholder="Ex.: supermercado"></div>
+<div><label>Tipo</label><select id="mType"><option value="despesa">Despesa</option><option value="receita">Receita</option></select></div>
+<div><label>Valor (R$)</label><input id="mValue" type="number" min="0" step=".01"></div>
+<div><label>Data</label><input id="mDate" type="date"></div>
+<div><label>Categoria</label><select id="mCat"><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Combustível</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Salário</option><option>Renda extra</option><option>Outros</option></select></div>
+<div><label>Forma de pagamento</label><select id="mPay"><option>Dinheiro/PIX</option><option>Débito</option><option>Cartão de crédito</option><option>Transferência</option><option>Boleto</option></select></div>
+</div><p><button onclick="addMove()">Salvar movimentação</button></p></div>
+<div class="card"><div class="scroll" id="movesTable"></div></div>
+</section>
+<section id="cartoes" class="page">
+<div class="row between"><h2>Cartões de crédito</h2><button onclick="document.getElementById('cardForm').classList.toggle('hidden')">+ Adicionar cartão</button></div>
+<div id="cardForm" class="card hidden">
+<div class="formgrid"><div><label>Nome do cartão/banco</label><input id="cName" placeholder="Ex.: Cartão principal"></div><div><label>Limite (R$)</label><input id="cLimit" type="number" min="0" step=".01"></div><div><label>Dia de fechamento</label><input id="cClose" type="number" min="1" max="31"></div><div><label>Dia de vencimento</label><input id="cDue" type="number" min="1" max="31"></div></div><p><button onclick="addCard()">Salvar cartão</button></p>
+</div>
+<div class="card" style="margin-bottom:14px"><h2>Importar fatura</h2><div class="filebox"><p><b>Selecione uma fatura do seu dispositivo</b></p><p class="muted">Formatos aceitos: PDF, Excel (.xlsx) e CSV</p><input id="statement" type="file" accept=".pdf,.xlsx,.xls,.csv"></div><div id="importMsg" class="notice" style="margin-top:10px">Após selecionar o arquivo, confira os lançamentos antes de adicioná-los ao controle.</div><div id="preview"></div></div>
+<div id="cardsList" class="grid"></div>
+<div class="card" style="margin-top:14px"><h2>Faturas importadas</h2><div id="billsTable"></div></div>
+</section>
+<section id="contas" class="page">
+<h2>Contas e dívidas</h2><div class="notice">Cadastre financiamentos, empréstimos, consórcios e contas recorrentes para acompanhar saldo e vencimentos.</div>
+<div class="card" style="margin-top:12px"><div class="formgrid"><div><label>Descrição</label><input id="dDesc" placeholder="Ex.: Financiamento do veículo"></div><div><label>Tipo</label><select id="dType"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Conta recorrente</option><option>Outro</option></select></div><div><label>Saldo/valor total (R$)</label><input id="dValue" type="number" min="0" step=".01"></div><div><label>Parcela mensal (R$)</label><input id="dPart" type="number" min="0" step=".01"></div><div><label>Vencimento (dia)</label><input id="dDue" type="number" min="1" max="31"></div></div><p><button onclick="addDebt()">Adicionar</button></p></div><div class="card" style="margin-top:12px" id="debtsTable"></div>
+</section>
+
+<section id="contasbancarias" class="page">
+<div class="row between"><h2>Contas bancárias</h2><button onclick="document.getElementById('bankForm').classList.toggle('hidden')">+ Adicionar conta</button></div>
+<div id="bankForm" class="card hidden">
+<div class="formgrid"><div><label>Banco / instituição</label><input id="bName" placeholder="Ex.: Caixa Econômica"></div><div><label>Nome da conta</label><input id="bLabel" placeholder="Ex.: Conta corrente"></div><div><label>Saldo atual (R$)</label><input id="bBalance" type="number" step=".01"></div></div>
+<p><button onclick="addBank()">Salvar conta</button></p></div>
+<div id="banksList" class="grid"></div>
+</section>
+<section id="parcelas" class="page">
+<div class="row between"><h2>Parcelas futuras</h2><button onclick="document.getElementById('instForm').classList.toggle('hidden')">+ Cadastrar compra parcelada</button></div>
+<div id="instForm" class="card hidden">
+<div class="formgrid"><div><label>Descrição da compra</label><input id="iDesc" placeholder="Ex.: Eletrodoméstico"></div><div><label>Cartão</label><select id="iCard"></select></div><div><label>Valor total (R$)</label><input id="iTotal" type="number" min="0" step=".01"></div><div><label>Quantidade de parcelas</label><input id="iCount" type="number" min="1" step="1"></div><div><label>Parcelas já pagas</label><input id="iPaid" type="number" min="0" step="1" value="0"></div><div><label>Primeiro vencimento</label><input id="iFirst" type="date"></div></div>
+<p><button onclick="addInstallment()">Salvar parcelamento</button></p></div>
+<div class="notice">Cadastre compras parceladas para visualizar compromissos futuros. Compras importadas de faturas não são convertidas automaticamente em parcelas, pois o formato de cada banco varia.</div>
+<div class="card" style="margin-top:12px" id="installmentsList"></div>
+</section>
+
+<section id="relatorios" class="page"><h2>Relatórios por categoria</h2><div class="card" id="report"></div></section>
+<section id="dados" class="page"><h2>Dados e segurança</h2><div class="notice">Os dados desta versão ficam armazenados neste navegador/dispositivo. Não há conexão automática com bancos nem sincronização entre dispositivos nesta versão. Para usar em mais de um aparelho, exporte e restaure o backup manualmente. Faça cópias de segurança regularmente e não compartilhe o arquivo de backup.</div><div class="card" style="margin-top:12px"><h2>Backup e restauração</h2><p>Exporte seus registros em um arquivo JSON para guardar uma cópia ou transferir para outro dispositivo.</p><div class="row"><button onclick="backup()">Exportar cópia de segurança</button><label class="btn secondary" style="margin:0">Restaurar backup<input type="file" accept=".json,application/json" onchange="restore(event)" style="display:none"></label></div><p><button class="danger" onclick="clearAll()">Apagar todos os dados</button></p></div></section>
+</main><footer>Meu Controle Financeiro • Versão 2.0 • Valores em reais • Português (Brasil)</footer>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const KEY='meuControleFinanceiro_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"moves":[],"cards":[],"bills":[],"debts":[],"banks":[],"installments":[]}');
+db.banks=db.banks||[]; db.installments=db.installments||[];
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.page));
+function addMove(){let desc=mDesc.value.trim(),v=+mValue.value;if(!desc||v<=0)return alert('Informe descrição e valor válido.');db.moves.unshift({id:Date.now(),desc,type:mType.value,value:v,date:mDate.value||new Date().toISOString().slice(0,10),cat:mCat.value,pay:mPay.value});mDesc.value='';mValue.value='';movForm.classList.add('hidden');save()}
+function addCard(){if(!cName.value.trim())return alert('Informe o nome do cartão.');db.cards.push({id:Date.now(),name:cName.value.trim(),limit:+cLimit.value||0,close:+cClose.value||0,due:+cDue.value||0});cName.value='';cLimit.value='';cClose.value='';cDue.value='';cardForm.classList.add('hidden');save()}
+function addDebt(){if(!dDesc.value.trim())return alert('Informe a descrição.');db.debts.push({id:Date.now(),desc:dDesc.value.trim(),type:dType.value,value:+dValue.value||0,part:+dPart.value||0,due:+dDue.value||0});save();dDesc.value='';dValue.value='';dPart.value='';dDue.value=''}
+function del(arr,id){if(confirm('Excluir este registro?')){db[arr]=db[arr].filter(x=>x.id!==id);save()}}
+
+function addBank(){if(!bName.value.trim()||!bLabel.value.trim())return alert('Informe banco e nome da conta.');db.banks.push({id:Date.now(),bank:bName.value.trim(),label:bLabel.value.trim(),balance:+bBalance.value||0});bName.value='';bLabel.value='';bBalance.value='';bankForm.classList.add('hidden');save()}
+function addInstallment(){let total=+iTotal.value,count=+iCount.value,paid=+iPaid.value||0;if(!iDesc.value.trim()||total<=0||count<1||paid>count)return alert('Confira descrição, valor e quantidade de parcelas.');db.installments.push({id:Date.now(),desc:iDesc.value.trim(),cardId:+iCard.value||0,total,count,paid,first:iFirst.value||new Date().toISOString().slice(0,10)});iDesc.value='';iTotal.value='';iCount.value='';iPaid.value='0';instForm.classList.add('hidden');save()}
+function addMonths(date,n){let d=new Date(date+'T12:00:00');let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d}
+function fmtDate(d){return d.toLocaleDateString('pt-BR')}
+function remainingInstallments(){return db.installments.reduce((a,x)=>a+Math.max(0,x.count-x.paid),0)}
+
+function render(){
+ const now=new Date(),ym=now.toISOString().slice(0,7),moves=db.moves.filter(x=>(x.date||'').slice(0,7)===ym);
+ const inc=moves.filter(x=>x.type==='receita').reduce((a,x)=>a+x.value,0),out=moves.filter(x=>x.type==='despesa').reduce((a,x)=>a+x.value,0);
+ sumIn.textContent=brl(inc);sumOut.textContent=brl(out);sumNet.textContent=brl(inc-out);sumNet.className='amount '+(inc-out>=0?'green':'red');sumBills.textContent=brl(db.bills.reduce((a,x)=>a+x.total,0));
+ const row=x=>`<tr><td>${esc(x.date||'')}</td><td>${esc(x.desc)}</td><td>${esc(x.cat||x.type||'')}</td><td class="${x.type==='receita'?'green':'red'}">${brl(x.value)}</td><td><button class="danger" onclick="del('moves',${x.id})">Excluir</button></td></tr>`;
+ recent.innerHTML=moves.slice(0,5).map(x=>`<p>${esc(x.desc)} <b style="float:right">${brl(x.value)}</b></p>`).join('')||'<p class="muted">Nenhuma movimentação neste mês.</p>';
+ movesTable.innerHTML=`<table><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr>${db.moves.map(row).join('')}</table>`||'Sem registros';
+ cardsList.innerHTML=db.cards.map(c=>`<div class="card"><div class="row between"><b>${esc(c.name)}</b><button class="danger" onclick="del('cards',${c.id})">Excluir</button></div><p>Limite: <b>${brl(c.limit)}</b></p><p>Fechamento: dia ${c.close||'—'} • Vencimento: dia ${c.due||'—'}</p></div>`).join('')||'<div class="card muted">Nenhum cartão cadastrado.</div>';
+ billsTable.innerHTML=db.bills.map(b=>`<p><b>${esc(b.file)}</b> • ${b.count} lançamentos • <b>${brl(b.total)}</b></p>`).join('')||'<p class="muted">Nenhuma fatura importada.</p>';
+ debtsTable.innerHTML=db.debts.map(d=>`<p><b>${esc(d.desc)}</b> (${esc(d.type)}) — saldo ${brl(d.value)} • parcela ${brl(d.part)} • dia ${d.due||'—'} <button class="danger" onclick="del('debts',${d.id})">Excluir</button></p>`).join('')||'<p class="muted">Nenhuma conta ou dívida cadastrada.</p>';
+ let cats={};moves.filter(x=>x.type==='despesa').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.value);
+ report.innerHTML=Object.keys(cats).length?Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p class="row between"><span>${esc(k)}</span><b>${brl(v)}</b></p>`).join(''):'<p class="muted">Cadastre despesas para visualizar o relatório.</p>';
+ banksList.innerHTML=db.banks.map(b=>`<div class="card"><div class="row between"><b>${esc(b.bank)} — ${esc(b.label)}</b><button class="danger" onclick="del('banks',${b.id})">Excluir</button></div><div class="amount">${brl(b.balance)}</div></div>`).join('')||'<div class="card muted">Nenhuma conta bancária cadastrada.</div>';
+ iCard.innerHTML='<option value="0">Não vincular a cartão</option>'+db.cards.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ installmentsList.innerHTML=db.installments.map(x=>{let rem=Math.max(0,x.count-x.paid),card=db.cards.find(c=>c.id===x.cardId);return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row between"><b>${esc(x.desc)}</b><button class="danger" onclick="del('installments',${x.id})">Excluir</button></div><p>${rem} de ${x.count} parcelas restantes • ${brl(x.total/x.count)} por mês ${card?'• '+esc(card.name):''}</p><p class="muted">Total restante estimado: ${brl(rem*x.total/x.count)}</p></div>`}).join('')||'<p class="muted">Nenhuma compra parcelada cadastrada.</p>';
+ let future= db.debts.reduce((a,d)=>a+(d.part||0),0)+db.installments.reduce((a,x)=>a+Math.max(0,x.count-x.paid)*(x.total/x.count),0);
+ forecast.innerHTML=`<p>Parcelas futuras cadastradas: <b>${remainingInstallments()}</b></p><p>Compromisso mensal estimado: <b>${brl(db.debts.reduce((a,d)=>a+(d.part||0),0)+db.installments.reduce((a,x)=>a+(x.paid<x.count?x.total/x.count:0),0))}</b></p><p class="muted">Saldo total estimado das compras parceladas: ${brl(db.installments.reduce((a,x)=>a+Math.max(0,x.count-x.paid)*(x.total/x.count),0))}</p>`;
+ let today=new Date();today.setHours(0,0,0,0);let dueItems=[];
+ db.debts.forEach(d=>{if(d.due){let dt=new Date(today.getFullYear(),today.getMonth(),Math.min(d.due,28));if(dt<today)dt=new Date(today.getFullYear(),today.getMonth()+1,Math.min(d.due,28));let days=Math.ceil((dt-today)/86400000);dueItems.push({name:d.desc,date:dt,days,value:d.part||0})}});
+ db.cards.forEach(c=>{if(c.due){let dt=new Date(today.getFullYear(),today.getMonth(),Math.min(c.due,28));if(dt<today)dt=new Date(today.getFullYear(),today.getMonth()+1,Math.min(c.due,28));let days=Math.ceil((dt-today)/86400000);dueItems.push({name:'Fatura '+c.name,date:dt,days,value:0})}});
+ dueItems.sort((a,b)=>a.days-b.days);
+ alerts.innerHTML=dueItems.length?dueItems.slice(0,6).map(x=>`<p><b>${esc(x.name)}</b><br><span class="muted">${fmtDate(x.date)} • ${x.days===0?'vence hoje':x.days+' dias'} ${x.value?'• '+brl(x.value):''}</span></p>`).join(''):'<p class="muted">Cadastre vencimentos em cartões e dívidas para receber alertas.</p>';
+}
+let parsed=[];
+function parseAmount(s){s=String(s).replace(/[R$\s]/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');return Number(s)}
+function previewRows(rows,file){parsed=rows.filter(r=>r.desc&&r.value>0);let total=parsed.reduce((a,x)=>a+x.value,0);preview.innerHTML=`<h3>Prévia: ${parsed.length} lançamentos • ${brl(total)}</h3><div class="scroll"><table><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr>${parsed.slice(0,40).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${brl(x.value)}</td></tr>`).join('')}</table></div><p class="muted">Confira os dados. Se a fatura tiver mais de 40 itens, todos serão importados após a confirmação.</p><button onclick="confirmImport('${esc(file).replace(/'/g,"")}')">Confirmar importação</button> <button class="secondary" onclick="parsed=[];preview.innerHTML=''">Cancelar</button>`}
+function confirmImport(file){if(!parsed.length)return;let total=parsed.reduce((a,x)=>a+x.value,0);parsed.forEach(x=>db.moves.unshift({id:Date.now()+Math.random(),desc:x.desc,type:'despesa',value:x.value,date:x.date||new Date().toISOString().slice(0,10),cat:x.cat||'Cartão de crédito',pay:'Cartão de crédito'}));db.bills.unshift({id:Date.now(),file,count:parsed.length,total});parsed=[];preview.innerHTML='';save();alert('Importação concluída. Confira os lançamentos em Movimentações.')}
+document.getElementById('statement').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;importMsg.textContent='Lendo arquivo...';try{
+ let rows=[];
+ if(f.name.toLowerCase().endsWith('.csv')){let t=await f.text();let lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);let sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';let data=lines.map(l=>l.split(sep).map(s=>s.trim().replace(/^"|"$/g,'')));let head=data.shift().map(x=>x.toLowerCase());let di=head.findIndex(x=>/data|date/.test(x)),de=head.findIndex(x=>/descr|lançamento|estabelecimento|histórico/.test(x)),va=head.findIndex(x=>/valor|value|total/.test(x));if(de<0||va<0)throw Error('Não identifiquei as colunas. O CSV precisa ter colunas de descrição e valor.');rows=data.map(r=>({date:di>=0?r[di]:'',desc:r[de],value:Math.abs(parseAmount(r[va]))}))}
+ else if(/\.xlsx?$/.test(f.name)){if(!window.XLSX)throw Error('Biblioteca Excel não carregou. Verifique a internet e tente novamente.');let wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],data=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),head=data.shift().map(x=>String(x).toLowerCase()),di=head.findIndex(x=>/data|date/.test(x)),de=head.findIndex(x=>/descr|lançamento|estabelecimento|histórico/.test(x)),va=head.findIndex(x=>/valor|value|total/.test(x));if(de<0||va<0)throw Error('Não identifiquei as colunas. Organize a planilha com descrição e valor na primeira linha.');rows=data.map(r=>({date:di>=0?String(r[di]):'',desc:String(r[de]),value:Math.abs(parseAmount(r[va]))}))}
+ else {if(!window.pdfjsLib)throw Error('Leitor de PDF não carregou. Verifique a internet e tente novamente.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';let pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,all=[];for(let p=1;p<=pdf.numPages;p++){let page=await pdf.getPage(p),c=await page.getTextContent();all.push(c.items.map(i=>i.str).join(' '))}let text=all.join('\n');let re=/(\d{2}\/\d{2}(?:\/\d{2,4})?)\s+(.{3,80}?)\s+(-?\d{1,3}(?:\.\d{3})*,\d{2})/g,m;while((m=re.exec(text))!==null)rows.push({date:m[1],desc:m[2].trim(),value:Math.abs(parseAmount(m[3]))});if(!rows.length)throw Error('Não consegui identificar os lançamentos automaticamente neste PDF. Pode ser uma fatura digitalizada ou ter um layout não reconhecido. Use CSV/Excel ou confira o arquivo com outro formato.')}
+ previewRows(rows,f.name);importMsg.textContent='Prévia gerada. Revise os lançamentos antes de confirmar.';
+ }catch(err){importMsg.textContent=err.message;preview.innerHTML='';}
+});
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-meu-controle-financeiro.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.moves||!x.cards||!x.bills||!x.debts)throw Error();x.banks=x.banks||[];x.installments=x.installments||[];db=x;save();alert('Backup restaurado.')}catch(_){alert('Arquivo de backup inválido.')}};r.readAsText(f)}
+function clearAll(){if(confirm('Tem certeza? Todos os dados deste dispositivo serão apagados.')){db={moves:[],cards:[],bills:[],debts:[]};save()}}
+mDate.value=new Date().toISOString().slice(0,10);render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
